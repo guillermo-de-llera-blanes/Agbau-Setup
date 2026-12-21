@@ -17683,7 +17683,7 @@
                       "aria-selected": selectedBank === bank,
                       className: selectedBank === bank ? "active" : "",
                       onClick: async () => {
-                        if (["agbau-1", "agbau-2"].includes(instrumentId) && localWorkspace && belaProjectName === MASTER_PROJECT) {
+                        if (instrumentId === "agbau-2" && localWorkspace && belaProjectName === MASTER_PROJECT) {
                           try {
                             const response = await fetch("/api/select-bank", { method: "POST",
                               headers: { "Content-Type": "application/json" },
