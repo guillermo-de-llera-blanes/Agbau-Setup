@@ -15402,7 +15402,7 @@
     P8: "P1"
   };
   function labelMap(instrument) {
-    return ["agbau-1", "agbau-2"].includes(instrument) ? agbau1PhysicalControlForLabel : physicalControlForLabel;
+    return instrument === "agbau-1" ? agbau1PhysicalControlForLabel : physicalControlForLabel;
   }
   var physicalControlByMidiNote = Object.fromEntries(
     Object.entries(AGBAU_BANKS.A.controls).map(([control, config]) => [config.midiNote, control])
@@ -15852,18 +15852,6 @@
     const [midiInputs, setMidiInputs] = (0, import_react3.useState)([]);
     const [midiInputId, setMidiInputId] = (0, import_react3.useState)("");
     const [midiStatus, setMidiStatus] = (0, import_react3.useState)("disconnected");
-    (0, import_react3.useEffect)(() => {
-      if (!window.__AGBAU_HOSTED__) return;
-      setMidiInputId("hosted");
-      setMidiStatus("connecting");
-      const unlock = () => { void enablePreviewAudio().catch(() => {}); };
-      window.addEventListener("pointerdown", unlock);
-      window.addEventListener("keydown", unlock);
-      return () => {
-        window.removeEventListener("pointerdown", unlock);
-        window.removeEventListener("keydown", unlock);
-      };
-    }, []);
     const [midiError, setMidiError] = (0, import_react3.useState)("");
     const [midiPulse, setMidiPulse] = (0, import_react3.useState)(null);
     const [midiPulseToken, setMidiPulseToken] = (0, import_react3.useState)(0);
@@ -15935,10 +15923,7 @@
       setSaved(true);
       void loadBelaSamples();
     };
-    const getProjectControl = (bank, control) => projectControls.scope === projectScope
-      ? projectControls.controls[`${bank}:${control}`] ??
-        (["agbau-1", "agbau-2"].includes(instrumentId) && /^[B-D]$/.test(bank) ? projectControls.controls[`A:${control}`] : void 0)
-      : void 0;
+    const getProjectControl = (bank, control) => projectControls.scope === projectScope ? projectControls.controls[`${bank}:${control}`] : void 0;
     const [sampleAssignments, setSampleAssignments] = (0, import_react3.useState)({});
     const [descriptionAssignments, setDescriptionAssignments] = (0, import_react3.useState)({});
     const [soundTypeAssignments, setSoundTypeAssignments] = (0, import_react3.useState)({});
@@ -16613,7 +16598,7 @@
       void load.then(async (result) => {
         if (abort.signal.aborted) return;
         projectRevision.current = { scope: projectScope, revision: result.revision ?? null };
-        const config = ["agbau-1", "agbau-2"].includes(instrumentId) && belaProjectName === MASTER_PROJECT ? migrateAgbau1Overrides(result.configuration) : result.configuration;
+        const config = instrumentId === "agbau-1" && belaProjectName === MASTER_PROJECT ? migrateAgbau1Overrides(result.configuration) : result.configuration;
         if (config && config.version !== 1) throw new Error("Unsupported Agbau configuration version.");
         const controls = {};
         if (config?.controls && typeof config.controls === "object") {
@@ -16643,7 +16628,7 @@
       return () => abort.abort();
     }, [belaAddress, belaProjectName, projectAvailable, projectScope, configRevision, localWorkspace]);
     (0, import_react3.useEffect)(() => {
-      if (!localWorkspace || !["agbau-1", "agbau-2"].includes(instrumentId) || belaProjectName !== MASTER_PROJECT ||
+      if (!localWorkspace || instrumentId !== "agbau-1" || belaProjectName !== MASTER_PROJECT ||
           readyProjectScope !== projectScope) return;
       const desired = {};
       for (const [key, route] of Object.entries(midiOutputAssignments)) {
@@ -16686,7 +16671,7 @@
       );
       return {
         version: 1,
-        ...["agbau-1", "agbau-2"].includes(instrumentId) && (destination ?? belaProjectName) === MASTER_PROJECT ? { mappingVersion: 2 } : {},
+        ...instrumentId === "agbau-1" && (destination ?? belaProjectName) === MASTER_PROJECT ? { mappingVersion: 2 } : {},
         controls: projectControls.scope === projectScope ? projectControls.controls : {},
         samples: collect(sampleAssignments),
         descriptions: collect(descriptionAssignments),
@@ -16747,7 +16732,7 @@
     };
     const saveProjectSettings = async (destination, push = false) => {
       if (projectSaving || readyProjectScope !== projectScope) return false;
-      if (["agbau-1", "agbau-2"].includes(instrumentId) && belaProjectName === MASTER_PROJECT) {
+      if (instrumentId === "agbau-1" && belaProjectName === MASTER_PROJECT) {
         const silent = (e) => e && e.sustain === 0 && e.attack + e.decay < 0.03;
         const bad = Object.entries(envelopeAssignments).find(([key, e]) => key.startsWith(projectScope) && silent(e)) ?? Object.entries(comboSettings).find(([key, files]) => key.startsWith(projectScope) && Object.values(files).some((s) => silent(s.envelope)));
         if (bad) {
@@ -16809,7 +16794,7 @@
       setAudioApplyConfirm(false);
       stopAudition();
       if (localWorkspace) {
-        if (!["agbau-1", "agbau-2"].includes(instrumentId) || belaProjectName !== MASTER_PROJECT) {
+        if (instrumentId !== "agbau-1" || belaProjectName !== MASTER_PROJECT) {
           setProjectSaveStatus("Standalone audio push is currently supported for the Agbau 1 master project.");
           return;
         }
@@ -17645,11 +17630,11 @@
                   event.currentTarget.closest("details")?.removeAttribute("open");
                 }, children: [
                   /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", disabled: projectSaving || readyProjectScope !== projectScope, onClick: () => {
-                    if (!localWorkspace && ["agbau-1", "agbau-2"].includes(instrumentId) && belaProjectName === MASTER_PROJECT) void applyAudioSettings();
+                    if (!localWorkspace && instrumentId === "agbau-1" && belaProjectName === MASTER_PROJECT) void applyAudioSettings();
                     else if (localWorkspace) void exportLocalProject();
                     else void saveProjectSettings();
                   }, children: localWorkspace ? "Save locally" : "Save current project" }),
-                  ["agbau-1", "agbau-2"].includes(instrumentId) && belaProjectName === MASTER_PROJECT && ["A", "B", "C", "D"].includes(selectedBank) && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", disabled: projectSaving || readyProjectScope !== projectScope, onClick: () => setAudioApplyConfirm(true), children: localWorkspace ? "Push to Bela" : "Save & apply sound" }),
+                  instrumentId === "agbau-1" && belaProjectName === MASTER_PROJECT && ["A", "B", "C", "D"].includes(selectedBank) && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", disabled: projectSaving || readyProjectScope !== projectScope, onClick: () => setAudioApplyConfirm(true), children: localWorkspace ? "Push to Bela" : "Save & apply sound" }),
                   !localWorkspace && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", disabled: projectSaving || readyProjectScope !== projectScope, onClick: () => openProjectDialog("save-as", belaProjectName), children: "Save as new project" })
                 ] })
               ] }),
@@ -18009,7 +17994,7 @@
                     else setEnvelopeAssignments((current) => ({ ...current, [assignmentKey]: next }));
                   }) }) }),
                   silentEnvelope && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { role: "alert", children: "This envelope is effectively silent. Raise sustain or increase decay before applying." }),
-                  ["agbau-1", "agbau-2"].includes(instrumentId) && belaProjectName === MASTER_PROJECT && ["A", "B", "C", "D"].includes(selectedBank) && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "audio-apply-row", children: [
+                  instrumentId === "agbau-1" && belaProjectName === MASTER_PROJECT && ["A", "B", "C", "D"].includes(selectedBank) && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "audio-apply-row", children: [
                     /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", disabled: projectSaving || readyProjectScope !== projectScope, onClick: () => setAudioApplyConfirm(true), children: localWorkspace ? "Push to Bela" : "Save & apply sound" }),
                     projectSaveStatus && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { role: "status", children: projectSaveStatus })
                   ] })
