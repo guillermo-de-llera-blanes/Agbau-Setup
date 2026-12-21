@@ -1,0 +1,1 @@
+Agbau 1 baseline interface. Includes the musician-friendly Guide, live MIDI settings, local settings export, and the compact Setup toolbar.

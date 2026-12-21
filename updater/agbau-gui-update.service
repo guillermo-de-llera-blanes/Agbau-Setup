@@ -1,0 +1,20 @@
+[Unit]
+Description=Agbau GUI update and interrupted switch recovery
+After=agbau-app.service
+StartLimitBurst=6
+StartLimitIntervalSec=60
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/agbau-updater
+ExecStart=/usr/bin/python3 /opt/agbau-updater/updater.py work
+Nice=15
+RuntimeMaxSec=240
+Restart=on-failure
+RestartSec=5
+PrivateTmp=true
+ProtectHome=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

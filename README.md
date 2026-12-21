@@ -6,7 +6,7 @@ This repository holds the browser interface and signed-release tools. Bela proje
 
 The instrument downloads `manifest.json`, `manifest.sig` and `agbau-gui-VERSION.zip` from the latest GitHub Release. The ZIP contains only the allowlisted GUI files and signed metadata. The updater checks the signature, file hashes, model and version before switching the app. Each instrument must first have the matching updater and public key installed.
 
-The updater currently fetches public GitHub release assets without credentials. A private repository requires manual signed-ZIP installation or a separately designed authenticated download mechanism.
+The private GitHub downloader uses a separate fine-grained token on each instrument, with Contents read access to this repository only. Tokens are entered interactively on the instrument and stored root-only outside the web app. Never commit tokens.
 
 ## Build a signed release
 
@@ -27,3 +27,11 @@ Create a GitHub Release tagged `v1.0.0` and attach all three files from `dist/1.
 ## Editing
 
 `gui/` is the deployed browser bundle from Agbau 1. The development TypeScript tree in the main Agbau workspace still needs reconciliation with this bundle before it can safely replace it. Keep the deployed bundle as the baseline until that comparison is complete. Avoid publishing instrument projects, samples, credentials or signing keys.
+
+## Provision an instrument
+
+Back up the instrument first. Install the matching signed baseline with `updater/install.sh` as root on the Bela, passing the model, public key, baseline ZIP and `guillermo-de-llera-blanes/Agbau-Setup`. The installer requires the existing hosted app and preserves its backend integrations.
+
+After installation, run `sudo python3 -B /opt/agbau-updater/set_github_token.py` in an interactive terminal on that Bela. Paste that instrument's fine-grained token at the hidden prompt. Run the same command to rotate it. Tokens expire according to the settings chosen in GitHub.
+
+Use Setup → App Updates → Check for updates. Verify audio and MIDI after initial provisioning. The signed updater restarts the web app only during later GUI updates.
