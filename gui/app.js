@@ -15852,6 +15852,18 @@
     const [midiInputs, setMidiInputs] = (0, import_react3.useState)([]);
     const [midiInputId, setMidiInputId] = (0, import_react3.useState)("");
     const [midiStatus, setMidiStatus] = (0, import_react3.useState)("disconnected");
+    (0, import_react3.useEffect)(() => {
+      if (!window.__AGBAU_HOSTED__) return;
+      setMidiInputId("hosted");
+      setMidiStatus("connecting");
+      const unlock = () => { void enablePreviewAudio().catch(() => {}); };
+      window.addEventListener("pointerdown", unlock);
+      window.addEventListener("keydown", unlock);
+      return () => {
+        window.removeEventListener("pointerdown", unlock);
+        window.removeEventListener("keydown", unlock);
+      };
+    }, []);
     const [midiError, setMidiError] = (0, import_react3.useState)("");
     const [midiPulse, setMidiPulse] = (0, import_react3.useState)(null);
     const [midiPulseToken, setMidiPulseToken] = (0, import_react3.useState)(0);
@@ -15923,7 +15935,10 @@
       setSaved(true);
       void loadBelaSamples();
     };
-    const getProjectControl = (bank, control) => projectControls.scope === projectScope ? projectControls.controls[`${bank}:${control}`] : void 0;
+    const getProjectControl = (bank, control) => projectControls.scope === projectScope
+      ? projectControls.controls[`${bank}:${control}`] ??
+        (["agbau-1", "agbau-2"].includes(instrumentId) && /^[B-D]$/.test(bank) ? projectControls.controls[`A:${control}`] : void 0)
+      : void 0;
     const [sampleAssignments, setSampleAssignments] = (0, import_react3.useState)({});
     const [descriptionAssignments, setDescriptionAssignments] = (0, import_react3.useState)({});
     const [soundTypeAssignments, setSoundTypeAssignments] = (0, import_react3.useState)({});
