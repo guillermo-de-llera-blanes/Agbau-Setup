@@ -2,6 +2,24 @@
 
 This repository holds the browser interface and signed-release tools. Bela projects, audio samples, firmware and device settings stay outside GUI releases.
 
+## Browser-assisted updates
+
+The musician’s browser downloads `updates/agbau-gui.zip` from the public
+`main` branch, then uploads it to the connected Bela. Bela verifies the
+signature, hashes, model and version before installing. No GitHub token or
+Bela internet route is needed for this path.
+
+After building a signed release, copy the versioned ZIP to
+`updates/agbau-gui.zip`, commit it with the GUI source and push to `main`.
+The repository must be public for unauthenticated browser downloads. Review
+its entire Git history for secrets and private material before changing
+visibility. Never publish the signing key. GitHub raw caching can delay
+availability briefly.
+
+The first browser-assisted version must be installed using the existing
+**Check signed ZIP** button. Later versions can use **Check for updates**.
+Keep the existing signed ZIP fallback available for offline use.
+
 ## Release files
 
 The instrument downloads `manifest.json`, `manifest.sig` and `agbau-gui-VERSION.zip` from the latest GitHub Release. The ZIP contains only the allowlisted GUI files and signed metadata. The updater checks the signature, file hashes, model and version before switching the app. Each instrument must first have the matching updater and public key installed.

@@ -14619,6 +14619,20 @@
     if (!res.ok || data.error) throw new Error(data.error || "Unable to contact the updater.");
     return data;
   }
+  async function downloadUpdate() {
+    let response;
+    try {
+      response = await fetch("https://raw.githubusercontent.com/guillermo-de-llera-blanes/Agbau-Setup/main/updates/agbau-gui.zip?t=" + Date.now(), {
+        cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(60000)
+      });
+    } catch {
+      throw new Error("Cannot reach GitHub. Check your computer’s internet connection.");
+    }
+    if (!response.ok) throw new Error("The public update is unavailable on GitHub.");
+    const blob = await response.blob();
+    if (!blob.size || blob.size > 12 * 1024 * 1024) throw new Error("Invalid update size.");
+    return new File([blob], "agbau-gui.zip", { type: "application/zip" });
+  }
   function AppUpdates() {
     const [status, setStatus] = (0, import_react.useState)();
     const [working, setWorking] = (0, import_react.useState)("");
@@ -14630,6 +14644,12 @@
       setConfirm(null);
       setWorking(action === "status" ? "Reading installed version\u2026" : action === "check" ? "Checking GitHub\u2026" : action === "upload" ? "Verifying file\u2026" : "Preparing update\u2026");
       try {
+        if (action === "check") {
+          const downloaded = await downloadUpdate();
+          setWorking("Verifying file…");
+          setStatus(await request("upload", "", downloaded));
+          return;
+        }
         const result = await request(action, action === "install" ? status?.candidate?.id : status?.previous, file);
         setStatus(result);
       } catch (e) {
