@@ -17682,19 +17682,7 @@
                     {
                       "aria-selected": selectedBank === bank,
                       className: selectedBank === bank ? "active" : "",
-                      onClick: async () => {
-                        if (instrumentId === "agbau-2" && localWorkspace && belaProjectName === MASTER_PROJECT) {
-                          try {
-                            const response = await fetch("/api/select-bank", { method: "POST",
-                              headers: { "Content-Type": "application/json" },
-                              body: JSON.stringify({ project: belaProjectName, bank }) });
-                            const result = await response.json();
-                            if (!response.ok) throw new Error(result.error || "Bank selection failed.");
-                          } catch (error) {
-                            setProjectSaveStatus(error.message);
-                            return;
-                          }
-                        }
+                      onClick: () => {
                         setSelectedBank(bank);
                         setBankMenuOpen(false);
                         closeControlEditor();
