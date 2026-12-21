@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.pem
+*.key
+*.p12
+.env*
+dist/
+node_modules/
+.DS_Store
