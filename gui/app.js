@@ -15402,7 +15402,7 @@
     P8: "P1"
   };
   function labelMap(instrument) {
-    return instrument === "agbau-1" ? agbau1PhysicalControlForLabel : physicalControlForLabel;
+    return ["agbau-1", "agbau-2"].includes(instrument) ? agbau1PhysicalControlForLabel : physicalControlForLabel;
   }
   var physicalControlByMidiNote = Object.fromEntries(
     Object.entries(AGBAU_BANKS.A.controls).map(([control, config]) => [config.midiNote, control])
